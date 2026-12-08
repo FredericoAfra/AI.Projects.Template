@@ -150,6 +150,34 @@ def settings(w: Writer, marketplace: str) -> None:
         w.put(dest, data)
 
 
+def gitignore(w: Writer, tipo: str) -> None:
+    """Cria o .gitignore do projeto; se ja existe, so acrescenta as regras que faltam (nunca remove)."""
+    kit = (KIT / "kit/core/gitignore").read_text(encoding="utf-8").rstrip("\n") + "\n"
+    extra = trecho_tipo(tipo, "gitignore")
+    if extra:
+        kit += "\n" + extra.rstrip("\n") + "\n"
+    dest = w.target / ".gitignore"
+    if not dest.exists():
+        w.put(dest, kit.encode("utf-8"))
+        w.log["criado"].append(".gitignore")
+        return
+    atual = dest.read_bytes()
+    try:
+        texto = atual.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        w.log["mantido"].append(".gitignore (ATENCAO: nao e UTF-8 e o git nao o le direito; regrave em UTF-8 e rode o update)")
+        return
+    tem = {l.strip() for l in texto.splitlines()}
+    faltam = [l for l in kit.splitlines() if l.strip() and not l.startswith("#") and l.strip() not in tem]
+    if not faltam:
+        w.log["igual"].append(".gitignore")
+        return
+    nl = "\r\n" if b"\r\n" in atual else "\n"
+    bloco = (nl if texto and not texto.endswith("\n") else "") + nl + "# ai-kit " + VERSION + nl + nl.join(faltam) + nl
+    w.put(dest, (texto + bloco).encode("utf-8"))
+    w.log["atualizado"].append(f".gitignore (+{len(faltam)} regras)")
+
+
 def tipos() -> list[str]:
     return sorted(p.name for p in TIPOS_DIR.iterdir() if p.is_dir()) if TIPOS_DIR.is_dir() else []
 
@@ -174,7 +202,7 @@ def install(target: Path, profile: str, marketplace: str, dry: bool, update: boo
         root = KIT / "kit" / part
         for src in sorted(p for p in root.rglob("*") if p.is_file()):
             rel = src.relative_to(root).as_posix()
-            if rel == ".claude/settings.json":
+            if rel in (".claude/settings.json", "gitignore"):
                 continue
             data = src.read_bytes()
             if rel.endswith(".md"):
@@ -189,6 +217,7 @@ def install(target: Path, profile: str, marketplace: str, dry: bool, update: boo
         w.log["mantido"] = [f for f in w.log["mantido"] if f != "CLAUDE.md"]
         w.log["atualizado"].append("CLAUDE.md (+ @AGENTS.md no topo)")
     settings(w, marketplace)
+    gitignore(w, tipo)
     w.save(profile=profile, marketplace=marketplace, tipo=tipo)
     w.report(f"{'Atualizacao' if update else 'Instalacao'} do ai-kit {VERSION} em {target}")
     if not update:
@@ -257,7 +286,7 @@ def cmd_validate(a) -> None:
     if len(versions) > 1:
         errs.append(f"versoes diferentes entre VERSION, plugin.json e marketplace.json: {versions}")
     for t in tipos():
-        for f in ("agents.md", "prd.md"):
+        for f in ("agents.md", "prd.md", "gitignore"):
             if not (TIPOS_DIR / t / f).exists():
                 errs.append(f"kit/tipos/{t}: falta {f}")
     for f, marca in (("AGENTS.md", "{{CONVENCOES_TIPO}}"), ("PRD.md", "{{SECOES_TIPO}}")):

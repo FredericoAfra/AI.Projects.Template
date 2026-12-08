@@ -1,6 +1,6 @@
 {
   "name": "ai-kit",
-  "version": "3.3.1",
+  "version": "3.3.2",
   "description": "Retomar o trabalho, entender o pedido, planejar, executar e verificar com um modelo por papel (opus para pensar, sonnet para o médio, haiku para o simples); modo autônomo com /goal; sabatina (grill-me); modo enxuto (caveman); consulta a outros modelos; diagnóstico.",
   "author": {
     "name": "FredericoAfra"

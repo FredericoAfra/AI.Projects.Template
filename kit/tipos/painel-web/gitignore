@@ -1,0 +1,7 @@
+# painel web (Supabase + hospedagem estatica)
+config.js
+supabase/.temp/
+supabase/.branches/
+.vercel/
+.netlify/
+dados/bruto/

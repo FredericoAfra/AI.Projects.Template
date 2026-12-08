@@ -1,0 +1,6 @@
+# Apps Script (clasp)
+.clasp.json
+.clasprc.json
+dados/
+*.xlsx
+*.csv

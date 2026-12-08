@@ -1,0 +1,6 @@
+# automacao Python (dados reais e saidas locais)
+dados/
+logs/
+historico/
+*.xlsx
+*.csv

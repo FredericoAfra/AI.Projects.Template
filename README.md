@@ -11,7 +11,7 @@ plugins/ai-kit/                ← plugin do Claude Code (vale para todos os pro
            executor · analista-dados                               (sonnet)
            executor-leve                                           (haiku)
 kit/                           ← arquivos copiados para cada projeto pelo aikit
-  core/          AGENTS.md (como trabalhar), PRD.md (o produto), CLAUDE.md, .claude/settings.json
+  core/          AGENTS.md (como trabalhar), PRD.md (o produto), CLAUDE.md, .claude/settings.json, gitignore (vira .gitignore)
   tipos/         convenções por tipo de projeto: painel-web · apps-script · automacao-python
   autonomo/      scripts/autonomo.sh|.ps1 (plano sem supervisão via /goal)
   devcontainer/  .devcontainer/ (sandbox com firewall + Ollama)

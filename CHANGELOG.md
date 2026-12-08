@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.3.2 — 2026-12-08
+- O kit instala um `.gitignore`: base (segredos `.env`/chaves, `settings.local.json`, Python, Node, arquivos do Office/sistema) + regras do tipo (`painel-web`: `config.js`, `supabase/.temp`, `.vercel`, `.netlify`; `apps-script`: `.clasp*.json`, `dados/`, planilhas; `automacao-python`: `dados/`, `logs/`, `historico/`, planilhas). Se o projeto já tem `.gitignore`, o `update` só acrescenta as regras que faltam (bloco `# ai-kit <versão>`, mantendo CRLF/LF) e nunca remove nada; arquivo que não é UTF-8 só gera aviso.
+- Motivo: projeto novo sem `.gitignore` commitaria o `.env` no primeiro `git add .`.
+
 ## 3.3.1 — 2026-12-08
 - Instalador: marcadores de tipo funcionam com templates em CRLF (clone no Windows); antes sobravam no AGENTS.md/PRD.md.
 

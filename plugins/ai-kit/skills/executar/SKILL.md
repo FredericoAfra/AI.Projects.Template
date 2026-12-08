@@ -35,7 +35,7 @@ Você é o **orquestrador**: decide, delega e confere. Não implemente tarefas v
 5. Resuma: verificadas / escaladas (quais e por quê) / falhas / esperando o usuário / o que **não** foi verificado. Escalações frequentes indicam estimativa errada — mencione.
 
 ## Modo autônomo (sem supervisão)
-Usa o `/goal` nativo do Claude Code: a sessão continua turno após turno, e um modelo rápido confere a condição ao fim de cada turno. Uma skill não consegue iniciar o `/goal`; quem inicia é o usuário (ou o script `scripts/autonomo` do perfil `autonomo`). Quando o usuário pedir modo autônomo, entregue a linha pronta para colar (com o caminho já completo):
+Usa o `/goal` nativo do Claude Code: a sessão continua turno após turno, e um modelo rápido confere a condição ao fim de cada turno. Uma skill não consegue iniciar o `/goal`; quem inicia é o usuário, ou o script `scripts/autonomo.sh|.ps1` do perfil `autonomo` (lotes em sessões novas — preferível para planos longos). Quando o usuário pedir modo autônomo, entregue a linha pronta para colar (com o caminho já completo):
 ```
 /goal Siga a skill /ai-kit:executar até não haver tarefa pronta. A cada tarefa, rode python "${CLAUDE_SKILL_DIR}/../retomar/scripts/estado.py" --conferir e mostre a saída. A meta está cumprida quando essa saída mostrar prontas=0 e a revisão final tiver sido feita, ou após 40 turnos.
 ```

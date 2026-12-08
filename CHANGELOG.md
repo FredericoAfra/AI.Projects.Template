@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.2.1 — 2026-12-08
+- Modo autônomo em lotes: `autonomo.sh|.ps1` abre uma sessão nova (contexto limpo) a cada N tarefas, confere o plano entre lotes, para se não houver avanço e faz a revisão final numa sessão própria. Argumentos: lotes, US$ por lote, tarefas por lote.
+- `AIKIT_CLAUDE` permite trocar o executável do Claude (testes); stdin fechado para não esperar 3 s por lote.
+
 ## 3.2.0 — 2026-12-08 (retomar, /goal, grill-me, caveman)
 Motivado pela análise de uso em painel-indicadores, painel-basemedicao e data-lab-scripts.
 - Nova skill `retomar` (entrada do dia a dia): lê plano, progresso e git com `estado.py`, mostra onde parou e oferece as próximas ações; `retomar fim` registra a passagem de bastão.

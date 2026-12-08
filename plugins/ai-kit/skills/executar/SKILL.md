@@ -16,7 +16,7 @@ Você é o **orquestrador**: decide, delega e confere. Não implemente tarefas v
 1. **Prontas:** `status` `pendente` (ou `feito` sem veredito) com todas as `dependeDe` em `verificado` ou `dispensada`.
 2. **Do usuário:** pronta com `comUsuario: true` → não delegue; mostre os passos ao usuário, marque `aguardando-usuario` e siga com as outras. Quando ele confirmar → `verificado` (anote "confirmado pelo usuário em <data>").
 3. **Paralelo:** prontas sem arquivos em comum → várias chamadas de agente na mesma mensagem.
-4. **Delegar:** agente = `tarefa.agente` (padrão pelo tamanho: P `executor-leve`, M/G `executor`), passando **`model` = `tarefa.modelo`** e **`effort` = `tarefa.esforco`**. Brief autossuficiente: id, descrição, arquivos, critérios, comandos de verificação, aprendizados anteriores relevantes. Ao voltar: `status: "feito"`.
+4. **Delegar:** agente = `tarefa.agente` (padrão pelo tamanho: P `executor-leve`, M/G `executor`), passando **`model` = `tarefa.modelo`** e **`effort` = `tarefa.esforco`**. Brief autossuficiente: id, descrição, arquivos, critérios, comandos de verificação, aprendizados anteriores relevantes e o **texto** das seções do `PRD.md` listadas em `tarefa.prd` (cole a regra, não só o id). Ao voltar: `status: "feito"`.
 5. **Checagem rápida:** `verificador` com **`model: haiku`, `effort: low`**, passando critérios, arquivos e comandos.
 6. **Resultado:**
    - APROVADO → `status: "verificado"`.
@@ -24,7 +24,7 @@ Você é o **orquestrador**: decide, delega e confere. Não implemente tarefas v
      `executor-leve (haiku)` → `executor (sonnet)` → `executor (opus/high)` → `depurador (opus)`.
    - Falhou também no `depurador` → `status: "falhou"`, motivo em `notas`, pare e pergunte ao usuário.
    - Precisa de decisão ou ação do usuário → `aguardando-usuario`, o quê em `notas`.
-7. **Registrar** a cada tarefa: `status`/`tentativas`/`notas` em `plano/plano.json`; em `plano/progresso.md`: `## <data hora> T0X — <status> (<agente>/<modelo>)` + arquivos, evidência, aprendizados. Aprendizado permanente → proponha uma linha no `AGENTS.md`.
+7. **Registrar** a cada tarefa: `status`/`tentativas`/`notas` em `plano/plano.json`; em `plano/progresso.md`: `## <data hora> T0X — <status> (<agente>/<modelo>)` + arquivos, evidência, aprendizados. Aprendizado permanente: armadilha técnica → proponha uma linha em *Regras deste projeto* do `AGENTS.md`; regra de negócio ou decisão do usuário → `PRD.md`.
 8. Repita até não haver tarefas prontas.
 
 ## Revisão final (obrigatória)

@@ -5,14 +5,14 @@
   },
   "metadata": {
     "description": "Kit pessoal de skills, agentes e fluxos para projetos com IA.",
-    "version": "3.2.1"
+    "version": "3.3.0"
   },
   "plugins": [
     {
       "name": "ai-kit",
       "source": "./plugins/ai-kit",
       "description": "Skills: retomar, fazer, grill-me, planejar, executar, verificar, caveman, consultar-modelos, diagnostico, criar. Agentes com modelo por papel: arquiteto, depurador, verificador, mentor-rigoroso (opus); executor, analista-dados (sonnet); executor-leve (haiku). Hook de estado ao abrir a sessão.",
-      "version": "3.2.1",
+      "version": "3.3.0",
       "category": "productivity",
       "tags": [
         "planejamento",

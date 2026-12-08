@@ -8,6 +8,7 @@ description: "Verifica se o trabalho feito realmente funciona: confere critério
 ## 1. Definir o alvo
 - Plano: tarefas com `status: "feito"` em `plano/plano.json` (ou as que o usuário indicar).
 - Sem plano: a mudança atual (`git diff` + arquivos novos) e o objetivo que o usuário descreveu.
+- Regras de negócio e critérios da funcionalidade: `PRD.md` (o verificador confere contra ele, não contra a memória da conversa).
 
 ## 2. Verificação principal
 Delegue ao agente `verificador` com: o que deveria acontecer (critérios), arquivos alterados e comandos de verificação conhecidos (testes, build, scripts).

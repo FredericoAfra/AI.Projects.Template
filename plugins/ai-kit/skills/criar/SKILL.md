@@ -8,9 +8,11 @@ description: "Cria uma regra, skill ou agente (subagente) a partir de uma descri
 ## Qual criar?
 | Pedido | Tipo | Onde (projeto) |
 |---|---|---|
-| "sempre / nunca…", convenção | **Regra** | linha na seção *Convenções* do `AGENTS.md`; se for longa ou só para certos arquivos, `.claude/rules/<nome>.md` |
+| "sempre / nunca…", convenção técnica | **Regra** | linha em *Regras deste projeto* do `AGENTS.md` (regra de negócio vai no `PRD.md`); se for longa ou só para certos arquivos, `.claude/rules/<nome>.md` |
 | "como fazer X" (passo a passo repetível) | **Skill** | `.claude/skills/<nome>/SKILL.md` |
 | "quem faz X" (especialista, contexto isolado) | **Agente** | `.claude/agents/<nome>.md` |
+
+**Para todos os projetos de um tipo** (painel-web, apps-script, automacao-python): linha em `kit/tipos/<tipo>/agents.md` no repositório do kit.
 
 **Para todos os projetos:** crie no repositório do kit (`plugins/ai-kit/skills/` ou `plugins/ai-kit/agents/`), rode `python aikit.py validate` lá e lembre o usuário de fazer commit + `/plugin marketplace update`.
 

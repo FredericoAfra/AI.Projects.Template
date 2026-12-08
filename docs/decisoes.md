@@ -15,7 +15,8 @@ Uma ferramenta por função. As alternativas ficam registradas para reavaliar qu
 | Verificar | agente `verificador` + skill `verificar` | Evidência obrigatória; independente de quem implementou | Plugin oficial `/code-review` (revisão de PR em paralelo) |
 | Outros modelos | skill `consultar-modelos` via CLIs (Codex, Gemini, Copilot) | Usa assinaturas existentes, sem chave de API, somente leitura | [PAL MCP server](https://github.com/beehiveinnovations/zen-mcp-server) (50+ modelos via API/OpenRouter); protocolo A2A (agentes como produto) |
 | Melhorar | skill `diagnostico` (histórico de sessões) + `claude plugin eval` | Mede uso real e o efeito das skills | [ccusage](https://github.com/ryoppippi/ccusage) (só custos); Langfuse/promptfoo (agentes em produção) |
-| Instruções | `AGENTS.md` (+ `CLAUDE.md` com `@AGENTS.md`) | Padrão aberto lido pela maioria das ferramentas | [rulesync](https://github.com/dyoshikawa/rulesync) (se precisar de regras por ferramenta) |
+| Instruções | `AGENTS.md` (+ `CLAUDE.md` com `@AGENTS.md`): preferências + convenções do tipo (`kit/tipos/`) + regras do projeto | Padrão aberto lido pela maioria das ferramentas; curto porque é lido em toda sessão | [rulesync](https://github.com/dyoshikawa/rulesync) (se precisar de regras por ferramenta); `.claude/rules/` (só Claude Code) |
+| Descrição do produto | `PRD.md` na raiz, atualizado pelo `arquiteto` a cada funcionalidade confirmada | Antes ficava misturado no `AGENTS.md` (estado, domínio, fórmulas: ~70 linhas no painel-indicadores, lidas em toda sessão) ou espalhado em `plano/ESPECIFICACAO.md` por entrega | Especificação por plano (some ao arquivar o plano); GitHub Spec Kit (`spec.md` por funcionalidade) |
 | Distribuição | plugin + instalador mínimo | Skills/agentes num lugar só; projeto só recebe o que é dele | Copiar `.claude/` para cada projeto (offline) |
 
 ## Retirado na 3.2

@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.3.0 — 2026-12-08 (AGENTS.md × PRD.md, tipos de projeto)
+- `AGENTS.md` só com **como trabalhar**: preferências gerais + convenções do tipo + "Regras deste projeto". Sem estado nem regras de negócio.
+- Novo `PRD.md` (criado na instalação, do projeto): problema, usuários, fontes de dados, funcionalidades, regras de cálculo, decisões, glossário. O `arquiteto` o atualiza a cada especificação confirmada; `grill-me` grava as decisões nele; `verificar` confere contra ele. Substitui `plano/ESPECIFICACAO.md`.
+- `aikit install --tipo painel-web|apps-script|automacao-python`: convenções no `AGENTS.md` e seções extras no `PRD.md`, tiradas do que os projetos reais aprenderam. Tipo fica no manifesto; `update` o preserva.
+- `criar`: regra por tipo vai em `kit/tipos/<tipo>/agents.md`; `validate` confere os tipos e os marcadores.
+- Regras de negócio chegam a quem implementa: campo opcional `prd` nas tarefas (Fx/Rx/Dx); `executar` e `fazer` colam o texto da regra no brief; `executor`, `depurador` e `analista-dados` consultam o PRD e param se código e PRD divergirem; `executor-leve` devolve BLOQUEADA se tocar regra não descrita; `verificador` trata divergência com o PRD como ALTA.
+
 ## 3.2.1 — 2026-12-08
 - Modo autônomo em lotes: `autonomo.sh|.ps1` abre uma sessão nova (contexto limpo) a cada N tarefas, confere o plano entre lotes, para se não houver avanço e faz a revisão final numa sessão própria. Argumentos: lotes, US$ por lote, tarefas por lote.
 - `AIKIT_CLAUDE` permite trocar o executável do Claude (testes); stdin fechado para não esperar 3 s por lote.

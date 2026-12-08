@@ -30,7 +30,7 @@ Quando não restar dúvida que mude o resultado (ou o usuário disser chega):
 ## Critérios de pronto
 - <verificável por comando, número ou tela>
 ```
-Ofereça gravar em `plano/ESPECIFICACAO.md` (ou na seção de decisões do `plano/PLANO.md`) e seguir para `/ai-kit:planejar`.
+Ofereça gravar no `PRD.md` (decisões em *Decisões*, premissas e pendências em *Perguntas em aberto*, critérios na funcionalidade) e seguir para `/ai-kit:planejar`.
 
 ---
 Inspirado em `grill-me` de Matt Pocock ([mattpocock/skills](https://github.com/mattpocock/skills), MIT).

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """aikit - instala o AI.Projects.Template em projetos.
 
-  aikit install [pasta] [--profile core|autonomo|devcontainer|full] [--marketplace github|local] [--dry-run]
+  aikit install [pasta] [--tipo painel-web|apps-script|automacao-python] [--profile core|autonomo|devcontainer|full]
+                [--marketplace github|local] [--dry-run]
   aikit update  [pasta]   reaplica a versao atual sem sobrescrever o que voce editou
   aikit status  [pasta]   versao instalada e arquivos editados
   aikit validate          confere skills, agentes e JSONs do kit
@@ -28,7 +29,8 @@ MANIFEST = ".ai-kit/manifest.json"
 PROFILES = {"core": ["core"], "autonomo": ["core", "autonomo"], "devcontainer": ["core", "devcontainer"],
             "full": ["core", "autonomo", "devcontainer"]}
 ALIASES = {"ralph": "autonomo"}  # perfil antigo (ate 3.1)
-PROJECT_OWNED = {"AGENTS.md", "CLAUDE.md"}  # criados uma vez, nunca sobrescritos
+PROJECT_OWNED = {"AGENTS.md", "CLAUDE.md", "PRD.md"}  # criados uma vez, nunca sobrescritos
+TIPOS_DIR = KIT / "kit" / "tipos"  # convencoes por tipo de projeto (nao e perfil)
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 
 try:
@@ -148,12 +150,23 @@ def settings(w: Writer, marketplace: str) -> None:
         w.put(dest, data)
 
 
-def install(target: Path, profile: str, marketplace: str, dry: bool, update: bool = False) -> None:
+def tipos() -> list[str]:
+    return sorted(p.name for p in TIPOS_DIR.iterdir() if p.is_dir()) if TIPOS_DIR.is_dir() else []
+
+
+def trecho_tipo(tipo: str, arquivo: str) -> str:
+    p = TIPOS_DIR / tipo / arquivo
+    return p.read_text(encoding="utf-8") if tipo and p.exists() else ""
+
+
+def install(target: Path, profile: str, marketplace: str, dry: bool, update: bool = False, tipo: str = "") -> None:
     if not target.is_dir():
         die(f"pasta nao encontrada: {target}")
     if target == KIT:
         die("o destino e o proprio kit; informe a pasta de outro projeto")
     profile = ALIASES.get(profile, profile)
+    if tipo and tipo not in tipos():
+        die(f"tipo invalido: {tipo} ({', '.join(tipos())})")
     if profile not in PROFILES:
         die(f"perfil invalido: {profile} ({', '.join(PROFILES)})")
     w = Writer(target, dry)
@@ -165,7 +178,9 @@ def install(target: Path, profile: str, marketplace: str, dry: bool, update: boo
                 continue
             data = src.read_bytes()
             if rel.endswith(".md"):
-                data = data.decode("utf-8").replace("{{PROJECT_NAME}}", target.name).encode("utf-8")
+                data = (data.decode("utf-8").replace("{{PROJECT_NAME}}", target.name)
+                        .replace("{{CONVENCOES_TIPO}}\n", trecho_tipo(tipo, "agents.md"))
+                        .replace("{{SECOES_TIPO}}\n", trecho_tipo(tipo, "prd.md")).encode("utf-8"))
             w.write(rel, data)
     claude_md = target / "CLAUDE.md"
     if claude_md.exists() and "@AGENTS.md" not in claude_md.read_text(encoding="utf-8"):
@@ -173,11 +188,12 @@ def install(target: Path, profile: str, marketplace: str, dry: bool, update: boo
         w.log["mantido"] = [f for f in w.log["mantido"] if f != "CLAUDE.md"]
         w.log["atualizado"].append("CLAUDE.md (+ @AGENTS.md no topo)")
     settings(w, marketplace)
-    w.save(profile=profile, marketplace=marketplace)
+    w.save(profile=profile, marketplace=marketplace, tipo=tipo)
     w.report(f"{'Atualizacao' if update else 'Instalacao'} do ai-kit {VERSION} em {target}")
     if not update:
         src = GITHUB_REPO if marketplace == "github" else KIT
-        print(f"\nProximos passos:\n  - Preencha AGENTS.md (visao geral, comandos, regras do projeto).\n"
+        print(f"\nProximos passos:\n  - Preencha AGENTS.md (1-2 frases e os comandos) e PRD.md (o produto),\n"
+              f"    ou deixe o PRD para o /ai-kit:grill-me e o /ai-kit:planejar preencherem.\n"
               f"  - Abra o Claude Code na pasta e aceite instalar o plugin ai-kit\n"
               f"    (ou: /plugin marketplace add {src}  e  /plugin install {PLUGIN_NAME}@{MARKETPLACE}).\n"
               f"  - Projeto novo: /ai-kit:planejar. Pedido avulso: /ai-kit:fazer.\n"
@@ -185,14 +201,15 @@ def install(target: Path, profile: str, marketplace: str, dry: bool, update: boo
 
 
 def cmd_install(a) -> None:
-    install(Path(a.target).resolve(), a.profile, a.marketplace, a.dry_run)
+    install(Path(a.target).resolve(), a.profile, a.marketplace, a.dry_run, tipo=a.tipo)
 
 
 def cmd_update(a) -> None:
     t = Path(a.target).resolve()
     m = load_manifest(t) or die("projeto sem .ai-kit/manifest.json; rode 'aikit install'")
     print(f"Instalado: {m.get('kitVersion')}  ->  kit atual: {VERSION}")
-    install(t, m.get("profile", "core"), m.get("marketplace", "github"), a.dry_run, update=True)
+    install(t, m.get("profile", "core"), m.get("marketplace", "github"), a.dry_run, update=True,
+            tipo=a.tipo or m.get("tipo", ""))
 
 
 def cmd_status(a) -> None:
@@ -238,12 +255,19 @@ def cmd_validate(a) -> None:
                 mkt.get("metadata", {}).get("version"), *(x.get("version") for x in mkt.get("plugins", []))}
     if len(versions) > 1:
         errs.append(f"versoes diferentes entre VERSION, plugin.json e marketplace.json: {versions}")
+    for t in tipos():
+        for f in ("agents.md", "prd.md"):
+            if not (TIPOS_DIR / t / f).exists():
+                errs.append(f"kit/tipos/{t}: falta {f}")
+    for f, marca in (("AGENTS.md", "{{CONVENCOES_TIPO}}"), ("PRD.md", "{{SECOES_TIPO}}")):
+        if marca not in (KIT / "kit/core" / f).read_text(encoding="utf-8"):
+            errs.append(f"kit/core/{f}: falta o marcador {marca}")
     if errs:
         print("\n".join(f"- {e}" for e in errs))
         sys.exit(1)
     skills = len(list(PLUGIN.glob("skills/*/SKILL.md")))
     agents = len(list(PLUGIN.glob("agents/*.md")))
-    print(f"OK: {skills} skills, {agents} agentes, JSONs validos (versao {VERSION})")
+    print(f"OK: {skills} skills, {agents} agentes, {len(tipos())} tipos, JSONs validos (versao {VERSION})")
 
 
 def main() -> None:
@@ -253,12 +277,15 @@ def main() -> None:
     p = sub.add_parser("install", help="instala o kit em um projeto")
     p.add_argument("target", nargs="?", default=".")
     p.add_argument("--profile", default="core", help="core | autonomo | devcontainer | full")
+    p.add_argument("--tipo", default="", help="tipo do projeto (convencoes no AGENTS.md e secoes no PRD.md): "
+                   + " | ".join(tipos()))
     p.add_argument("--marketplace", choices=["github", "local"], default="github",
                    help="origem do plugin: repositorio no GitHub ou esta pasta local")
     p.add_argument("--dry-run", action="store_true")
     p.set_defaults(fn=cmd_install)
     p = sub.add_parser("update", help="atualiza para a versao atual do kit")
     p.add_argument("target", nargs="?", default=".")
+    p.add_argument("--tipo", default="", help="registra/troca o tipo (so afeta arquivos ainda nao criados)")
     p.add_argument("--dry-run", action="store_true")
     p.set_defaults(fn=cmd_update)
     p = sub.add_parser("status", help="versao instalada e arquivos editados")

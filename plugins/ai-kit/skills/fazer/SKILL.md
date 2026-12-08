@@ -29,11 +29,11 @@ Na dúvida entre duas categorias, escolha a mais alta.
 ## 2. Caminhos
 **Trivial**
 1. Reescreva o pedido em uma frase + critério de pronto. Se houver qualquer ambiguidade, pergunte antes (1 pergunta).
-2. `executor-leve` com brief completo (arquivo, mudança exata, comando de verificação).
+2. `executor-leve` com brief completo (arquivo, mudança exata, comando de verificação). Mexe em cálculo, filtro ou regra de negócio? Não é trivial: leia a regra no `PRD.md`, cole-a no brief e use o `executor`.
 3. Se voltar BLOQUEADA → `executor` (sonnet). Confira o resultado com o `verificador` em modo rápido (`model: haiku`, `effort: low`).
 
 **Bug**
-1. Colete: mensagem de erro, como reproduzir, o que mudou recentemente. Se o usuário não deu, pergunte.
+1. Colete: mensagem de erro, como reproduzir, o que mudou recentemente. Se o usuário não deu, pergunte. Se o "certo" depende de uma regra de negócio, leve o texto dela do `PRD.md` no brief.
 2. Bug óbvio (erro de digitação, import faltando, mensagem aponta a linha) → `executor-leve`. Caso contrário → `depurador`.
 3. `verificador` rápido (haiku) confirma a correção e o teste de regressão.
 

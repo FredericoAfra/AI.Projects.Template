@@ -11,7 +11,8 @@ plugins/ai-kit/                ← plugin do Claude Code (vale para todos os pro
            executor · analista-dados                               (sonnet)
            executor-leve                                           (haiku)
 kit/                           ← arquivos copiados para cada projeto pelo aikit
-  core/          AGENTS.md, CLAUDE.md, .claude/settings.json
+  core/          AGENTS.md (como trabalhar), PRD.md (o produto), CLAUDE.md, .claude/settings.json
+  tipos/         convenções por tipo de projeto: painel-web · apps-script · automacao-python
   autonomo/      scripts/autonomo.sh|.ps1 (plano sem supervisão via /goal)
   devcontainer/  .devcontainer/ (sandbox com firewall + Ollama)
 aikit.py (.ps1/.sh)            ← install · update · status · validate
@@ -59,6 +60,16 @@ Sessão principal: `opusplan` (configurado no `.claude/settings.json` do projeto
 
 **Status das tarefas** (`plano.json`): `pendente` → `feito` → `verificado`; também `aguardando-usuario` (ação/decisão sua), `dispensada` (decidiu não fazer) e `falhou`. `comUsuario` marca tarefas suas; `verificacaoReal` lista o que só você confere no ambiente real (Apps Script, Supabase, deploy).
 
+## AGENTS.md × PRD.md
+
+| Arquivo | O que tem | Quem escreve | Lido |
+|---|---|---|---|
+| `AGENTS.md` | **como trabalhar**: suas preferências (iguais em todo projeto) + convenções do tipo + comandos e armadilhas técnicas deste projeto | kit (base e tipo) + você/agentes ("Regras deste projeto") | em toda sessão — manter curto |
+| `PRD.md` | **o que construir**: problema, usuários, fontes de dados, funcionalidades com critérios, regras de cálculo, decisões, glossário | `grill-me` e `arquiteto` ao confirmar cada funcionalidade | quando precisa (especificar, verificar) |
+| `plano/` | **andamento**: tarefas, status e histórico | `planejar`, `executar`, `retomar` | ao retomar |
+
+Regra de bolso: armadilha técnica → `AGENTS.md`; regra de negócio ou decisão → `PRD.md`; "feito/pendente" → `plano/progresso.md`. Regra que vale para todos os projetos de um tipo → `kit/tipos/<tipo>/agents.md` aqui no kit.
+
 ## Instalação
 
 Requisito: Python 3.8+. Uma vez por máquina (dentro da pasta do kit):
@@ -70,7 +81,8 @@ Add-Content $PROFILE "`nfunction aikit { & '$PWD\aikit.ps1' @args }"
 Em cada projeto:
 
 ```powershell
-aikit install .                          # perfil core; plugin vindo do GitHub
+aikit install . --tipo painel-web        # tipos: painel-web | apps-script | automacao-python (opcional)
+aikit install .                          # sem tipo: só as preferências gerais
 aikit install . --profile autonomo       # + execução autônoma (/goal)
 aikit install . --marketplace local      # plugin vindo desta pasta (sem precisar dar push)
 aikit update .                           # traz melhorias; o que você editou vira <arquivo>.aikit-new

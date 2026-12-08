@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.3.1 — 2026-12-08
+- Instalador: marcadores de tipo funcionam com templates em CRLF (clone no Windows); antes sobravam no AGENTS.md/PRD.md.
+
 ## 3.3.0 — 2026-12-08 (AGENTS.md × PRD.md, tipos de projeto)
 - `AGENTS.md` só com **como trabalhar**: preferências gerais + convenções do tipo + "Regras deste projeto". Sem estado nem regras de negócio.
 - Novo `PRD.md` (criado na instalação, do projeto): problema, usuários, fontes de dados, funcionalidades, regras de cálculo, decisões, glossário. O `arquiteto` o atualiza a cada especificação confirmada; `grill-me` grava as decisões nele; `verificar` confere contra ele. Substitui `plano/ESPECIFICACAO.md`.

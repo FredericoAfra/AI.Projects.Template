@@ -178,9 +178,10 @@ def install(target: Path, profile: str, marketplace: str, dry: bool, update: boo
                 continue
             data = src.read_bytes()
             if rel.endswith(".md"):
-                data = (data.decode("utf-8").replace("{{PROJECT_NAME}}", target.name)
-                        .replace("{{CONVENCOES_TIPO}}\n", trecho_tipo(tipo, "agents.md"))
-                        .replace("{{SECOES_TIPO}}\n", trecho_tipo(tipo, "prd.md")).encode("utf-8"))
+                texto = data.decode("utf-8").replace("{{PROJECT_NAME}}", target.name)
+                for marca, arq in (("CONVENCOES_TIPO", "agents.md"), ("SECOES_TIPO", "prd.md")):
+                    texto = re.sub("{{" + marca + "}}\r?\n", lambda _m, a=arq: trecho_tipo(tipo, a), texto)
+                data = texto.encode("utf-8")
             w.write(rel, data)
     claude_md = target / "CLAUDE.md"
     if claude_md.exists() and "@AGENTS.md" not in claude_md.read_text(encoding="utf-8"):

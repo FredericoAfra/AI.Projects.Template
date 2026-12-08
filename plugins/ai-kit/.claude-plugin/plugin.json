@@ -1,15 +1,15 @@
 {
   "name": "ai-kit",
-  "version": "3.1.0",
-  "description": "Entender o pedido → planejar → executar → verificar, com um modelo por papel (opus para pensar, sonnet para o médio, haiku para o simples); consulta a outros modelos; diagnóstico de desempenho.",
+  "version": "3.2.0",
+  "description": "Retomar o trabalho, entender o pedido, planejar, executar e verificar com um modelo por papel (opus para pensar, sonnet para o médio, haiku para o simples); modo autônomo com /goal; sabatina (grill-me); modo enxuto (caveman); consulta a outros modelos; diagnóstico.",
   "author": {
     "name": "FredericoAfra"
   },
   "repository": "https://github.com/FredericoAfra/AI.Projects.Template",
   "keywords": [
     "orquestracao",
-    "prd",
-    "ralph",
+    "retomar",
+    "goal",
     "agentes",
     "skills"
   ]

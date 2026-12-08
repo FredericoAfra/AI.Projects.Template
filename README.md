@@ -4,13 +4,15 @@ Kit mínimo para programar com IA (webapps, painéis, bots, sistemas pequenos) *
 
 ```
 plugins/ai-kit/                ← plugin do Claude Code (vale para todos os projetos)
-  skills/  fazer · planejar · executar · verificar · consultar-modelos · diagnostico · criar
+  skills/  retomar · fazer · grill-me · planejar · executar · verificar · caveman
+           consultar-modelos · diagnostico · criar
+  hooks/   ao abrir a sessão: uma linha com o estado do plano
   agents/  arquiteto · depurador · verificador · mentor-rigoroso   (opus)
            executor · analista-dados                               (sonnet)
            executor-leve                                           (haiku)
 kit/                           ← arquivos copiados para cada projeto pelo aikit
   core/          AGENTS.md, CLAUDE.md, .claude/settings.json
-  ralph/         scripts/ralph/ (execução autônoma do plano)
+  autonomo/      scripts/autonomo.sh|.ps1 (plano sem supervisão via /goal)
   devcontainer/  .devcontainer/ (sandbox com firewall + Ollama)
 aikit.py (.ps1/.sh)            ← install · update · status · validate
 docs/decisoes.md               ← o que foi escolhido, por quê, e as alternativas
@@ -33,23 +35,29 @@ Sessão principal: `opusplan` (configurado no `.claude/settings.json` do projeto
 ## O fluxo
 
 ```
+/ai-kit:retomar ─────► (dia a dia) lê plano, progresso e git → "onde paramos" → você escolhe a próxima ação
+/ai-kit:retomar fim ─► registra onde parou e o próximo passo no progresso.md
+
 /ai-kit:fazer <pedido> ─► triagem
    ├─ trivial ─────────► executor-leve (haiku) ─► verificador rápido (haiku)
    ├─ bug ─────────────► depurador (opus) ─► verificador rápido
-   └─ funcionalidade ──► arquiteto (opus): especificação ─► VOCÊ CONFIRMA
+   └─ funcionalidade ──► (grande/vago: /ai-kit:grill-me) ─► arquiteto (opus): especificação ─► VOCÊ CONFIRMA
                          ─► /ai-kit:planejar  → plano/plano.json (tarefa → agente + modelo)
                          ─► /ai-kit:executar  → P: executor-leve · M: executor · G: executor/opus
                                                  cada tarefa: verificador rápido; falhou → sobe um nível
                                                  (haiku → sonnet → opus → depurador)
                          ─► /ai-kit:verificar → verificador opus no conjunto + 2ª opinião opcional
 
+/ai-kit:caveman ────► respostas enxutas na sessão (menos tokens)
 /ai-kit:diagnostico ► custo, tokens, erros, skills nunca usadas → o que melhorar
 /ai-kit:criar ──────► nova regra, skill ou agente
 ```
 
 **Esforço automático:** cada tarefa recebe pontos (escopo, clareza, risco, verificação). 0–1 = **P** (haiku, low), 2–3 = **M** (sonnet, medium), 4–5 = **G** (opus, high), 6+ = dividir. Tarefas simples custam pouco; o modelo caro fica para o que é difícil.
 
-**Execução autônoma:** com o perfil `ralph`, `bash scripts/ralph/ralph.sh 20` executa o mesmo `plano.json` sem supervisão, uma tarefa por sessão, com o modelo/esforço de cada tarefa. ⚠️ Roda com permissões liberadas: use no devcontainer ou numa branch descartável.
+**Execução autônoma:** usa o `/goal` nativo do Claude Code (substituiu o Ralph loop na 3.2). Na sessão: peça "modo autônomo" ao `/ai-kit:executar`, que entrega a linha `/goal ...` pronta. Sem supervisão: com o perfil `autonomo`, `bash scripts/autonomo.sh 40 15` (ou `scripts/autonomo.ps1 -MaxTurnos 40 -MaxUsd 15`) roda `claude -p "/goal ..."` em modo auto, com teto de gasto (`--max-budget-usd`). Cada tarefa continua indo para o agente/modelo do plano; um modelo rápido confere a meta a cada turno. ⚠️ Use uma branch própria (ou o devcontainer); nunca faz push.
+
+**Status das tarefas** (`plano.json`): `pendente` → `feito` → `verificado`; também `aguardando-usuario` (ação/decisão sua), `dispensada` (decidiu não fazer) e `falhou`. `comUsuario` marca tarefas suas; `verificacaoReal` lista o que só você confere no ambiente real (Apps Script, Supabase, deploy).
 
 ## Instalação
 
@@ -63,7 +71,7 @@ Em cada projeto:
 
 ```powershell
 aikit install .                          # perfil core; plugin vindo do GitHub
-aikit install . --profile ralph          # + execução autônoma
+aikit install . --profile autonomo       # + execução autônoma (/goal)
 aikit install . --marketplace local      # plugin vindo desta pasta (sem precisar dar push)
 aikit update .                           # traz melhorias; o que você editou vira <arquivo>.aikit-new
 aikit status .

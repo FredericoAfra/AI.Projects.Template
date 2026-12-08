@@ -167,7 +167,7 @@ def relatorio(r: dict, titulo: str) -> str:
     if r["agentes_modelo"]:
         L.append(f"- Agente -> modelo/esforco: {dict(r['agentes_modelo'])}")
     nunca_s = sorted(skills_kit - usados_s)
-    nunca_a = sorted(agentes_kit - set(r["agentes"]))
+    nunca_a = sorted(agentes_kit - {str(k).split(":")[-1] for k in r["agentes"]})
     L += [f"- **Skills do kit nunca usadas:** {', '.join(nunca_s) or '-'}",
           f"- **Agentes do kit nunca usados:** {', '.join(nunca_a) or '-'}", ""]
 

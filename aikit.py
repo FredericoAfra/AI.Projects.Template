@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """aikit - instala o AI.Projects.Template em projetos.
 
-  aikit install [pasta] [--profile core|ralph|devcontainer|full] [--marketplace github|local] [--dry-run]
+  aikit install [pasta] [--profile core|autonomo|devcontainer|full] [--marketplace github|local] [--dry-run]
   aikit update  [pasta]   reaplica a versao atual sem sobrescrever o que voce editou
   aikit status  [pasta]   versao instalada e arquivos editados
   aikit validate          confere skills, agentes e JSONs do kit
@@ -25,8 +25,9 @@ VERSION = (KIT / "VERSION").read_text(encoding="utf-8").strip()
 PLUGIN = KIT / "plugins" / "ai-kit"
 MARKETPLACE, PLUGIN_NAME, GITHUB_REPO = "ai-projects-template", "ai-kit", "FredericoAfra/AI.Projects.Template"
 MANIFEST = ".ai-kit/manifest.json"
-PROFILES = {"core": ["core"], "ralph": ["core", "ralph"], "devcontainer": ["core", "devcontainer"],
-            "full": ["core", "ralph", "devcontainer"]}
+PROFILES = {"core": ["core"], "autonomo": ["core", "autonomo"], "devcontainer": ["core", "devcontainer"],
+            "full": ["core", "autonomo", "devcontainer"]}
+ALIASES = {"ralph": "autonomo"}  # perfil antigo (ate 3.1)
 PROJECT_OWNED = {"AGENTS.md", "CLAUDE.md"}  # criados uma vez, nunca sobrescritos
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 
@@ -152,6 +153,7 @@ def install(target: Path, profile: str, marketplace: str, dry: bool, update: boo
         die(f"pasta nao encontrada: {target}")
     if target == KIT:
         die("o destino e o proprio kit; informe a pasta de outro projeto")
+    profile = ALIASES.get(profile, profile)
     if profile not in PROFILES:
         die(f"perfil invalido: {profile} ({', '.join(PROFILES)})")
     w = Writer(target, dry)
@@ -178,7 +180,8 @@ def install(target: Path, profile: str, marketplace: str, dry: bool, update: boo
         print(f"\nProximos passos:\n  - Preencha AGENTS.md (visao geral, comandos, regras do projeto).\n"
               f"  - Abra o Claude Code na pasta e aceite instalar o plugin ai-kit\n"
               f"    (ou: /plugin marketplace add {src}  e  /plugin install {PLUGIN_NAME}@{MARKETPLACE}).\n"
-              f"  - Comece com /ai-kit:planejar.")
+              f"  - Projeto novo: /ai-kit:planejar. Pedido avulso: /ai-kit:fazer.\n"
+              f"  - Nas proximas sessoes: /ai-kit:retomar (e /ai-kit:retomar fim ao encerrar).")
 
 
 def cmd_install(a) -> None:
@@ -224,14 +227,17 @@ def cmd_validate(a) -> None:
             errs.append(f"{p}: description ausente")
         if fm.get("effort") and fm["effort"] not in ("low", "medium", "high", "xhigh", "max"):
             errs.append(f"{p}: effort invalido")
-    for j in [KIT / ".claude-plugin/marketplace.json", PLUGIN / ".claude-plugin/plugin.json", KIT / "kit/core/.claude/settings.json"]:
+    for j in [KIT / ".claude-plugin/marketplace.json", PLUGIN / ".claude-plugin/plugin.json", KIT / "kit/core/.claude/settings.json",
+              PLUGIN / "hooks/hooks.json"]:
         try:
             json.loads(j.read_text(encoding="utf-8"))
         except Exception as e:  # noqa: BLE001
             errs.append(f"{j}: JSON invalido ({e})")
-    versions = {VERSION, json.loads((PLUGIN / ".claude-plugin/plugin.json").read_text(encoding="utf-8")).get("version")}
+    mkt = json.loads((KIT / ".claude-plugin/marketplace.json").read_text(encoding="utf-8"))
+    versions = {VERSION, json.loads((PLUGIN / ".claude-plugin/plugin.json").read_text(encoding="utf-8")).get("version"),
+                mkt.get("metadata", {}).get("version"), *(x.get("version") for x in mkt.get("plugins", []))}
     if len(versions) > 1:
-        errs.append(f"versoes diferentes entre VERSION e plugin.json: {versions}")
+        errs.append(f"versoes diferentes entre VERSION, plugin.json e marketplace.json: {versions}")
     if errs:
         print("\n".join(f"- {e}" for e in errs))
         sys.exit(1)
@@ -246,7 +252,7 @@ def main() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("install", help="instala o kit em um projeto")
     p.add_argument("target", nargs="?", default=".")
-    p.add_argument("--profile", default="core", help="core | ralph | devcontainer | full")
+    p.add_argument("--profile", default="core", help="core | autonomo | devcontainer | full")
     p.add_argument("--marketplace", choices=["github", "local"], default="github",
                    help="origem do plugin: repositorio no GitHub ou esta pasta local")
     p.add_argument("--dry-run", action="store_true")

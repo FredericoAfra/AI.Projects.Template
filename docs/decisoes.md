@@ -7,12 +7,19 @@ Uma ferramenta por função. As alternativas ficam registradas para reavaliar qu
 | Planejar | skill `planejar` | Leve, sem dependências, e escolhe modelo/esforço por tarefa | [GitHub Spec Kit](https://github.github.com/spec-kit/) (projeto grande, várias pessoas); [BMAD-METHOD](https://github.com/bmad-code-org/BMAD-METHOD) (simular um time ágil completo); [Task Master](https://github.com/eyaltoledano/claude-task-master) |
 | Entender o pedido | agente `arquiteto` (opus) + confirmação obrigatória na skill `fazer` | A maioria dos erros vem da interpretação; uma chamada de Opus antes evita refazer tudo | Modo plan do Claude Code sozinho (sem especificação estruturada) |
 | Modelo por papel | agentes com `model`/`effort` fixos; sessão em `opusplan` | Opus só onde precisa pensar (entender, depurar, revisão final); haiku no simples | Sessão Sonnet + advisor Opus (experimental); Opus em tudo (caro e lento) |
-| Executar | skill `executar` + agente `executor`; `ralph.sh` para modo autônomo | Mesmo `plano.json` nos dois modos; modelo barato onde dá | Agent teams do Claude Code; [Claude Squad](https://github.com/smtg-ai/claude-squad) (muitas sessões paralelas) |
+| Retomar | skill `retomar` + `estado.py` + hook de início de sessão | O uso mais comum é continuar o dia anterior sem saber descrever o pedido; o estado já está em `plano/` e no git | `claude --continue` (retoma a conversa, não o estado do projeto) |
+| Executar | skill `executar` + agente `executor` | Mesmo `plano.json` supervisionado ou autônomo; modelo barato onde dá | Agent teams do Claude Code; [Claude Squad](https://github.com/smtg-ai/claude-squad) (muitas sessões paralelas) |
+| Modo autônomo | `/goal` nativo (perfil `autonomo`: `claude -p "/goal ..."`, modo auto, `--max-budget-usd`) | Oficial e mantido; meta conferida por modelo a cada turno; modo auto em vez de `--dangerously-skip-permissions`; teto de gasto real | Ralph loop em bash (até 3.1: contexto limpo por iteração, mas sem teto de gasto e com permissões liberadas); plugin oficial `ralph-loop` (promessa por texto exato; precisa de ajuste no Windows); [Dynamic Workflows](https://code.claude.com/docs/en/workflows) (`ultracode`: muitos agentes em paralelo, sem interação no meio); `/batch` (mudança mecânica em muitos arquivos) |
+| Sabatina | skill `grill-me` | Afia o pedido antes do `arquiteto`; uma pergunta por vez com recomendação | agente `mentor-rigoroso` (crítica sem entrevista) |
+| Economia de saída | skill `caveman` | Respostas enxutas sob demanda, sem afetar código e documentos | Nada (custo maior de saída) |
 | Verificar | agente `verificador` + skill `verificar` | Evidência obrigatória; independente de quem implementou | Plugin oficial `/code-review` (revisão de PR em paralelo) |
 | Outros modelos | skill `consultar-modelos` via CLIs (Codex, Gemini, Copilot) | Usa assinaturas existentes, sem chave de API, somente leitura | [PAL MCP server](https://github.com/beehiveinnovations/zen-mcp-server) (50+ modelos via API/OpenRouter); protocolo A2A (agentes como produto) |
 | Melhorar | skill `diagnostico` (histórico de sessões) + `claude plugin eval` | Mede uso real e o efeito das skills | [ccusage](https://github.com/ryoppippi/ccusage) (só custos); Langfuse/promptfoo (agentes em produção) |
 | Instruções | `AGENTS.md` (+ `CLAUDE.md` com `@AGENTS.md`) | Padrão aberto lido pela maioria das ferramentas | [rulesync](https://github.com/dyoshikawa/rulesync) (se precisar de regras por ferramenta) |
 | Distribuição | plugin + instalador mínimo | Skills/agentes num lugar só; projeto só recebe o que é dele | Copiar `.claude/` para cada projeto (offline) |
+
+## Retirado na 3.2
+- `ralph.sh` + `prompt.md` (perfil `ralph`) → perfil `autonomo` com `/goal`. `aikit install --profile ralph` ainda funciona (vira `autonomo`).
 
 ## Retirado na v3 (e por quê)
 - `prd`, `ralph` (conversor), `orquestrar`, `handoff` → absorvidos por `planejar`/`executar` (o `plano.json` + `progresso.md` já são o handoff).

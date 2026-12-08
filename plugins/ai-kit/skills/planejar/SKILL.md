@@ -51,14 +51,29 @@ Tarefas de dados (esquema, SQL, DAX) de tamanho M/G podem usar `agente: "analist
       "motivoEsforco": "decisão de esquema",
       "criterios": ["Tabela turnos com colunas equipe_id, data, inicio, fim"],
       "verificacao": ["python scripts/carga.py --teste"],
+      "verificacaoReal": ["No SQL Editor do Supabase: select count(*) from turnos > 0"],
+      "comUsuario": false,
       "status": "pendente", "tentativas": 0, "notas": ""
     }
   ]
 }
 ```
-`status`: `pendente` → `feito` → `verificado` (ou `falhou`). Plano anterior de outro objetivo → mover para `plano/arquivo/AAAA-MM-DD-<branch>/`.
+Todos os campos acima são obrigatórios, exceto `verificacaoReal` e `comUsuario` (opcionais). Não invente outros valores de `status`; use `notas` para detalhes.
 
-`plano/PLANO.md`: especificação confirmada, tabela de tarefas (id, título, tamanho, agente/modelo, depende de), riscos e o resumo de esforço (quantas P/M/G, o que roda em paralelo, recomendação: `/ai-kit:executar` supervisionado ou `scripts/ralph/ralph.sh` autônomo).
+| `status` | Quando | Libera dependentes? |
+|---|---|---|
+| `pendente` | não começou, ou começou e ainda não passou (inclui "parcial": explique em `notas`) | não |
+| `feito` | implementada, aguardando o `verificador` | não |
+| `verificado` | `verificador` aprovou com evidência (ou, se `comUsuario`, o usuário confirmou — registre em `notas`) | sim |
+| `aguardando-usuario` | depende de ação ou decisão do usuário (aplicar SQL, aprovar visual, conferir no ambiente real); diga o quê em `notas` | não |
+| `dispensada` | o usuário decidiu não fazer; motivo e data em `notas` | sim |
+| `falhou` | esgotou o escalonamento; motivo em `notas` | não |
+
+- `comUsuario: true` → tarefa feita pelo usuário (ex.: rodar SQL no Supabase, publicar). Nenhum agente a executa; o orquestrador pede e espera a confirmação.
+- `verificacaoReal` → passos que só o usuário consegue conferir no ambiente real (Apps Script publicado, Supabase, deploy, API externa, planilha de produção). Preencha sempre que a tarefa tocar algo fora da máquina local; os testes locais não substituem essa conferência.
+- Plano anterior de outro objetivo → mover para `plano/arquivo/AAAA-MM-DD-<branch>/`. Um plano por pasta de projeto: não copie o `plano.json` de outro projeto; comece um novo e cite o anterior em `notas`.
+
+`plano/PLANO.md`: especificação confirmada, tabela de tarefas (id, título, tamanho, agente/modelo, depende de), riscos e o resumo de esforço (quantas P/M/G, o que roda em paralelo, recomendação: `/ai-kit:executar` supervisionado ou modo autônomo com `/goal` — ver skill `executar`).
 
 ## 3. Revisar
 Mostre o resumo ao usuário. Para planos com tarefas G ou risco 2, ofereça segunda opinião de outro modelo (`/ai-kit:consultar-modelos`).

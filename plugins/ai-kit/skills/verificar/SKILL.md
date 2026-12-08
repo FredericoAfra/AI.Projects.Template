@@ -26,4 +26,4 @@ Problemas (gravidade, arquivo:linha, cenário)
 Divergências entre modelos (se houve consulta)
 Não verificado: <lista e por quê>
 ```
-Atualize `plano/plano.json` (`verificado`/`falhou`) e `plano/progresso.md`, se houver plano. Não corrija nada sem o usuário pedir — ofereça a correção.
+Atualize `plano/plano.json` (`verificado`/`falhou`/`aguardando-usuario`, conforme o contrato da skill `planejar`) e `plano/progresso.md`, se houver plano. Se a mudança toca o ambiente real (Apps Script, banco, deploy), liste a conferência que só o usuário pode fazer — teste local não a substitui. Não corrija nada sem o usuário pedir — ofereça a correção.

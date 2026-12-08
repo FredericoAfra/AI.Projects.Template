@@ -24,7 +24,10 @@
 
 ## Como trabalhar
 - Planejamento e estado: `plano/PLANO.md`, `plano/plano.json` (tarefas, esforço, status) e `plano/progresso.md`. Ao retomar, leia-os primeiro.
-- Entrada (Claude Code + plugin ai-kit): `/ai-kit:fazer <pedido>` — triagem e roteamento. Etapas avulsas: `/ai-kit:planejar` → `/ai-kit:executar` → `/ai-kit:verificar`.
+- Entradas (Claude Code + plugin ai-kit):
+  - **Retomar** o trabalho (o mais comum): `/ai-kit:retomar` — mostra onde parou e oferece as próximas ações; `/ai-kit:retomar fim` ao encerrar o dia.
+  - **Pedido novo:** `/ai-kit:fazer <pedido>` — triagem e roteamento. **Projeto/funcionalidade grande:** `/ai-kit:grill-me` → `/ai-kit:planejar` → `/ai-kit:executar` → `/ai-kit:verificar`.
+  - Respostas curtas: `/ai-kit:caveman`.
 - **Entender antes de fazer:** pedido não trivial vira especificação (objetivo, exemplos, premissas, critérios) confirmada pelo usuário antes de qualquer código.
 - Modelo por papel: entender/planejar, bugs difíceis e revisão final em **opus** (`arquiteto`, `depurador`, `verificador`); tarefas médias em **sonnet** (`executor`); tarefas simples e checagens rápidas em **haiku** (`executor-leve`, `verificador` rápido).
 - Uma tarefa só está pronta quando seus critérios foram **verificados com evidência**.

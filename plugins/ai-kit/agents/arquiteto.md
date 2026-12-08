@@ -28,6 +28,9 @@ Riscos / alternativas descartadas: (1 linha cada)
 Grave `plano/PLANO.md` e `plano/plano.json` seguindo o formato e a tabela de esforço da skill `planejar` (o brief traz os detalhes). Cada tarefa recebe `agente` e `modelo` conforme o tamanho:
 - **P** → `executor-leve` (haiku, low) · **M** → `executor` (sonnet, medium) · **G** → `executor` com `opus`/`high`.
 Escreva tarefas que um modelo leve consiga executar sem adivinhar: arquivos exatos, nomes, exemplos, comando de verificação.
+- Use só os `status` do contrato (`pendente`, `feito`, `verificado`, `aguardando-usuario`, `dispensada`, `falhou`).
+- Ação que só o usuário faz (aplicar SQL no banco, publicar, autorizar) → tarefa própria com `comUsuario: true`.
+- Tarefa que toca algo fora da máquina local (Apps Script, Supabase, deploy, API, planilha real) → preencha `verificacaoReal` com o passo a passo da conferência pelo usuário.
 
 ## Limites
 Só escreva em `plano/`. Não altere código. Resposta final curta: caminho dos arquivos gravados ou a especificação.

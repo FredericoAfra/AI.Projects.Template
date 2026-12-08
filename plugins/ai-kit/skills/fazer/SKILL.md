@@ -17,6 +17,9 @@ Você é o orquestrador. **Não escreva o código você mesmo**: decida, delegue
 | `executor-leve` | haiku/low | mudanças simples |
 | `analista-dados` | sonnet/medium | esquema, SQL, DAX, validar números |
 
+## 0. Sem pedido claro?
+Se o usuário só quer continuar o que estava fazendo ("continua", "onde paramos") → siga a skill `retomar`.
+
 ## 1. Triagem (responda para si em uma linha)
 - **Trivial:** claro, 1–2 arquivos, sem decisão de design (ex.: "muda o texto do botão", "adiciona a coluna X na consulta").
 - **Bug:** algo que deveria funcionar e não funciona.
@@ -35,10 +38,11 @@ Na dúvida entre duas categorias, escolha a mais alta.
 3. `verificador` rápido (haiku) confirma a correção e o teste de regressão.
 
 **Funcionalidade/projeto**
-1. `arquiteto` em modo ESPECIFICAR com o pedido literal do usuário + contexto relevante.
-2. **Mostre a especificação ao usuário** (entendimento, exemplos, premissas, perguntas) e **espere a confirmação**. Este é o passo que evita retrabalho — não pule, mesmo que pareça óbvio.
-3. Confirmado → siga a skill `planejar` (o `arquiteto` grava o plano em modo PLANEJAR) e depois a skill `executar`.
-4. No fim → skill `verificar` (verificador em opus).
+1. Pedido grande ou vago (o usuário ainda não sabe bem o que quer) → ofereça antes a skill `grill-me`; as decisões dela entram no brief do arquiteto.
+2. `arquiteto` em modo ESPECIFICAR com o pedido literal do usuário + contexto relevante.
+3. **Mostre a especificação ao usuário** (entendimento, exemplos, premissas, perguntas) e **espere a confirmação**. Este é o passo que evita retrabalho — não pule, mesmo que pareça óbvio.
+4. Confirmado → siga a skill `planejar` (o `arquiteto` grava o plano em modo PLANEJAR) e depois a skill `executar`.
+5. No fim → skill `verificar` (verificador em opus).
 
 ## 3. Regras
 - O brief de cada agente é autossuficiente: ele não vê esta conversa.

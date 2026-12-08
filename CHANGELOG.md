@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.2.0 — 2026-12-08 (retomar, /goal, grill-me, caveman)
+Motivado pela análise de uso em painel-indicadores, painel-basemedicao e data-lab-scripts.
+- Nova skill `retomar` (entrada do dia a dia): lê plano, progresso e git com `estado.py`, mostra onde parou e oferece as próximas ações; `retomar fim` registra a passagem de bastão.
+- Hook `SessionStart` do plugin: uma linha com o estado do plano ao abrir a sessão.
+- Modo autônomo com o `/goal` nativo (perfil `autonomo`, `scripts/autonomo.sh|.ps1`): modo auto e `--max-budget-usd` no lugar de `--dangerously-skip-permissions`. Removidos `ralph.sh` e `prompt.md`; `--profile ralph` vira `autonomo`.
+- Contrato do `plano.json`: novos status `aguardando-usuario` e `dispensada`; campos opcionais `comUsuario` e `verificacaoReal`; `executar` converte status fora do contrato e fecha com checklist de conferência no ambiente real.
+- Novas skills `grill-me` (sabatina antes de planejar) e `caveman` (respostas enxutas).
+- `diagnostico`: agentes com prefixo `ai-kit:` eram contados como nunca usados.
+- `fazer` encaminha para `retomar` e oferece `grill-me`; instalador indica as entradas certas; `validate` confere `hooks.json` e a versão do `marketplace.json`.
+
 ## 3.1.0 — 2026-11-25 (modelo por papel)
 - Cada agente tem modelo e esforço fixos: `arquiteto`, `depurador`, `verificador`, `mentor-rigoroso` em opus/high; `executor`, `analista-dados` em sonnet/medium; `executor-leve` em haiku/low.
 - Novos agentes: `arquiteto` (pedido → especificação confirmada → plano), `depurador` (causa raiz + teste de regressão), `executor-leve`.

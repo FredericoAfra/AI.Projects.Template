@@ -1,0 +1,17 @@
+{
+  "description": "Ao abrir a sessao, uma linha com o estado do plano (se houver plano/plano.json) e a dica /ai-kit:retomar.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PLUGIN_ROOT}/skills/retomar/scripts/estado.py\" --curto",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

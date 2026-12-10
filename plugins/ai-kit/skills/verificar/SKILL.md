@@ -6,7 +6,7 @@ description: "Verifica se o trabalho feito realmente funciona: confere critério
 # Verificar
 
 ## 1. Definir o alvo
-- Plano: tarefas com `status: "feito"` em `plano/plano.json` (ou as que o usuário indicar).
+- Plano: tarefas com `status: "feito"` em `plano/plano.json` (ou as que o usuário indicar), inclusive as feitas pelo dsh (`motor: "dsh"`; a evidência que ele deixou em `notas` é ponto de partida, não prova).
 - Sem plano: a mudança atual (`git diff` + arquivos novos) e o objetivo que o usuário descreveu.
 - Regras de negócio e critérios da funcionalidade: `PRD.md` (o verificador confere contra ele, não contra a memória da conversa).
 
@@ -17,7 +17,7 @@ Delegue ao agente `verificador` com: o que deveria acontecer (critérios), arqui
 - Problema encontrado e causa não óbvia → ofereça o `depurador`.
 
 ## 3. Segunda opinião (quando valer o custo)
-Use `/ai-kit:consultar-modelos` com outro modelo se: a mudança for G ou de risco alto, o verificador marcou itens como NÃO VERIFICADO, ou o usuário pedir. Peça ao outro modelo uma **revisão independente** (não mostre a conclusão do verificador, para não enviesar).
+O revisor fixo da equipe é o **Copilot** (`consultar-modelos --para copilot`, agente `ai-kit-revisor`): use-o sempre na revisão de entrega. Outros modelos (Codex, Gemini) só se o usuário pedir. Use também `/ai-kit:consultar-modelos` com outro modelo se: a mudança for G ou de risco alto, o verificador marcou itens como NÃO VERIFICADO, ou o usuário pedir. Peça ao outro modelo uma **revisão independente** (não mostre a conclusão do verificador, para não enviesar).
 
 ## 4. Consolidar
 ```

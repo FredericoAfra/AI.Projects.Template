@@ -12,13 +12,14 @@ $log = ".ai-kit/autonomo-$(Get-Date -Format yyyyMMdd-HHmm).log"
 $claude = if ($env:AIKIT_CLAUDE) { $env:AIKIT_CLAUDE } else { "claude" }  # sobrescrevivel em testes
 $flags = @("--model", "sonnet", "--permission-mode", "auto", "--permission-prompts", "none", "--max-budget-usd", "$UsdPorLote")
 
-# Mesma regra do estado.py (skill retomar): pendente/feito, sem comUsuario, dependencias em verificado/dispensada.
+# Mesma regra do estado.py (skill retomar): pendente/feito, sem comUsuario, dependencias em verificado/dispensada, sem as pendentes do dsh (motor dsh).
 function Get-Prontas {
     $t = (Get-Content "plano/plano.json" -Raw -Encoding UTF8 | ConvertFrom-Json).tarefas
     $ok = @($t | Where-Object { $_.status -in @("verificado", "dispensada") } | ForEach-Object { $_.id })
     $p = $t | Where-Object {
         $x = $_
         ($x.status -in @("pendente", "feito")) -and (-not $x.comUsuario) -and
+        (-not ($x.motor -eq "dsh" -and $x.status -eq "pendente")) -and
         (@($x.dependeDe | Where-Object { $_ -notin $ok }).Count -eq 0)
     } | ForEach-Object { $_.id }
     return (@($p) -join ",")

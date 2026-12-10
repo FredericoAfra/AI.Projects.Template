@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.5.0 — 2026-12-10 (equipe: Claude × dsh × Copilot)
+- **Copilot como revisor independente** (só leitura): agente `copilot/agents/ai-kit-revisor.agent.md` (tools `read`/`search`, resposta em `@@AGENT-MSG` com veredito e achados por gravidade). `executar` o roda em paralelo ao `verificador` opus na revisão final e nas tarefas G/risco 2; `verificar` o usa como segunda opinião padrão; `consultar.py` chama `copilot -p ... -s --agent ai-kit-revisor` quando o agente está instalado. Só o Claude marca `verificado`.
+- **Regras da equipe versionadas**: `equipe/regras.md` (papéis + formato `@@AGENT-MSG v1`, agora com `copilot`) é a fonte única; copiada literalmente no `AGENTS.md` dos projetos e no `CLAUDE.md` do kit (`validate` confere).
+- `aikit equipe` (`aikit dsh` = atalho): instala skills do dsh, agente do Copilot e grava as regras num bloco marcado em `~/.claude/CLAUDE.md`, `~/.dsh/AGENTS.md` e `~/.copilot/copilot-instructions.md`, preservando o resto. Antes, essas regras globais eram feitas à mão e não se reproduziam em outra máquina.
+
+## 3.4.0 — 2026-12-10 (dupla Claude × dsh)
+- Novo lado **DeepSeek Harness (dsh)**: `dsh/skills/ai-kit-executar` (executa as tarefas `motor: "dsh"` do plano, um subagente por tarefa com papel `executor-leve`/`executor`, e marca `feito` pelo `plano_dsh.py`) e `dsh/skills/ai-kit-fazer` (triagem de pedidos avulsos: P/M no dsh, o resto vira a linha `/ai-kit:fazer` para o Claude). `aikit dsh` instala em `~/.dsh/skills` (sobrescreve arquivo a arquivo: com o dsh aberto, o Windows nega apagar as pastas); `validate` confere as skills do dsh.
+- Contrato do `plano.json`: campo `motor` (`claude` | `dsh`; ausente = `claude`). `planejar`: P/M → dsh (`modelo: "dsh"`: o dsh escolhe a rota do perfil dele e registra a usada; `esforco` low/high é só dica, passado ao subagente apenas se a rota anunciar), G, dados e risco 2 → Claude.
+- `executar`: não delega tarefas do dsh; verifica as que ele marcou `feito`; reprovada 1× volta ao dsh, 2× (ou bloqueada no dsh) passa ao Claude. `fazer`: trivial vira linha pronta para o dsh. `verificar`/`retomar`/`estado.py`: contam e mostram as tarefas do dsh; `--conferir` e `autonomo.sh|.ps1` ignoram as pendentes do dsh.
+- `AGENTS.md` do projeto: seção *Dupla Claude × dsh* (o dsh lê o mesmo arquivo).
+- Mensagens entre os dois (o usuário repassa): parte em português para o usuário + bloco `@@AGENT-MSG v1` em inglês telegráfico (`read`/`state`/`ask`/`reply`/`limits`). Regra no `AGENTS.md` do projeto, no `CLAUDE.md` do kit e nas instruções globais (`~/.claude/CLAUDE.md`, `~/.dsh/AGENTS.md`).
+- `ai-kit-executar`: P usa a rota mais barata e M a mais forte que o dsh liberar; com uma rota só, avisa no resumo e bloqueia M que o modelo rápido não dá conta.
+
 ## 3.3.2 — 2026-12-08
 - O kit instala um `.gitignore`: base (segredos `.env`/chaves, `settings.local.json`, Python, Node, arquivos do Office/sistema) + regras do tipo (`painel-web`: `config.js`, `supabase/.temp`, `.vercel`, `.netlify`; `apps-script`: `.clasp*.json`, `dados/`, planilhas; `automacao-python`: `dados/`, `logs/`, `historico/`, planilhas). Se o projeto já tem `.gitignore`, o `update` só acrescenta as regras que faltam (bloco `# ai-kit <versão>`, mantendo CRLF/LF) e nunca remove nada; arquivo que não é UTF-8 só gera aviso.
 - Motivo: projeto novo sem `.gitignore` commitaria o `.env` no primeiro `git add .`.

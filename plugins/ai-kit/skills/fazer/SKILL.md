@@ -17,6 +17,8 @@ Você é o orquestrador. **Não escreva o código você mesmo**: decida, delegue
 | `executor-leve` | haiku/low | mudanças simples |
 | `analista-dados` | sonnet/medium | esquema, SQL, DAX, validar números |
 
+**Dupla Claude × dsh:** o volume de baixo esforço vai para o DeepSeek Harness (dsh). Aqui ficam entender, planejar, investigar bugs, tarefas G e toda verificação.
+
 ## 0. Sem pedido claro?
 Se o usuário só quer continuar o que estava fazendo ("continua", "onde paramos") → siga a skill `retomar`.
 
@@ -29,7 +31,7 @@ Na dúvida entre duas categorias, escolha a mais alta.
 ## 2. Caminhos
 **Trivial**
 1. Reescreva o pedido em uma frase + critério de pronto. Se houver qualquer ambiguidade, pergunte antes (1 pergunta).
-2. `executor-leve` com brief completo (arquivo, mudança exata, comando de verificação). Mexe em cálculo, filtro ou regra de negócio? Não é trivial: leia a regra no `PRD.md`, cole-a no brief e use o `executor`.
+2. Trivial é trabalho do dsh: entregue a linha pronta para o usuário colar no DeepSeek Harness — *"Use a skill ai-kit-fazer: <pedido reescrito>, em <arquivo>; pronto quando <critério>; verifique com <comando>"* — e pare. Se o usuário preferir resolver aqui (ou não usar o dsh): `executor-leve` com brief completo (arquivo, mudança exata, comando de verificação). Mexe em cálculo, filtro ou regra de negócio? Não é trivial: leia a regra no `PRD.md`, cole-a no brief e use o `executor`.
 3. Se voltar BLOQUEADA → `executor` (sonnet). Confira o resultado com o `verificador` em modo rápido (`model: haiku`, `effort: low`).
 
 **Bug**
@@ -49,4 +51,5 @@ Na dúvida entre duas categorias, escolha a mais alta.
 - Peça respostas curtas aos agentes; não traga arquivos inteiros para este contexto.
 - Escalonamento: `executor-leve` → `executor` → `executor` com opus → `depurador`. Duas falhas no mesmo nível = sobe.
 - Dica de modelo da sessão: o kit configura `opusplan` (Opus no modo plan, Sonnet na execução). Para discussões longas de arquitetura, entre no modo plan; para o resto, a sessão em Sonnet basta, pois o trabalho pesado já roda nos agentes Opus.
+- Pedido que chegou do dsh (o usuário colou a linha que a skill `ai-kit-fazer` gerou): já passou pela triagem de baixo esforço; trate como bug ou funcionalidade.
 - Termine dizendo o que foi feito, como foi verificado e o que não foi verificado.

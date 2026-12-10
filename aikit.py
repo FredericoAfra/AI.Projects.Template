@@ -6,6 +6,11 @@
   aikit update  [pasta]   reaplica a versao atual sem sobrescrever o que voce editou
   aikit status  [pasta]   versao instalada e arquivos editados
   aikit validate          confere skills, agentes e JSONs do kit
+  aikit equipe [--dry-run]  instala a equipe de agentes (vale para todos os projetos):
+                          skills do dsh em ~/.dsh/skills, agente revisor do Copilot em
+                          ~/.copilot/agents e as regras globais (equipe/regras.md) num bloco
+                          marcado em ~/.claude/CLAUDE.md, ~/.dsh/AGENTS.md e
+                          ~/.copilot/copilot-instructions.md.  'aikit dsh' = mesmo comando.
 
 Skills e agentes vem do plugin 'ai-kit' (o projeto so declara o marketplace no
 .claude/settings.json). O instalador copia apenas os arquivos do projeto.
@@ -31,6 +36,10 @@ PROFILES = {"core": ["core"], "autonomo": ["core", "autonomo"], "devcontainer": 
 ALIASES = {"ralph": "autonomo"}  # perfil antigo (ate 3.1)
 PROJECT_OWNED = {"AGENTS.md", "CLAUDE.md", "PRD.md"}  # criados uma vez, nunca sobrescritos
 TIPOS_DIR = KIT / "kit" / "tipos"  # convencoes por tipo de projeto (nao e perfil)
+DSH_SKILLS = KIT / "dsh" / "skills"  # skills do DeepSeek Harness (lado de baixo esforco)
+COPILOT_AGENTS = KIT / "copilot" / "agents"  # agente revisor do GitHub Copilot CLI
+REGRAS = KIT / "equipe" / "regras.md"  # regras da equipe: fonte unica
+BLOCO_INI, BLOCO_FIM = "<!-- ai-kit:equipe inicio (gerado por 'aikit equipe'; edite equipe/regras.md no kit) -->", "<!-- ai-kit:equipe fim -->"
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 
 try:
@@ -226,6 +235,7 @@ def install(target: Path, profile: str, marketplace: str, dry: bool, update: boo
               f"    ou deixe o PRD para o /ai-kit:grill-me e o /ai-kit:planejar preencherem.\n"
               f"  - Abra o Claude Code na pasta e aceite instalar o plugin ai-kit\n"
               f"    (ou: /plugin marketplace add {src}  e  /plugin install {PLUGIN_NAME}@{MARKETPLACE}).\n"
+              f"  - Equipe (dsh para tarefas P/M, Copilot revisor): uma vez por maquina, 'aikit equipe'.\n"
               f"  - Projeto novo: /ai-kit:planejar. Pedido avulso: /ai-kit:fazer.\n"
               f"  - Nas proximas sessoes: /ai-kit:retomar (e /ai-kit:retomar fim ao encerrar).")
 
@@ -258,8 +268,96 @@ def cmd_status(a) -> None:
         print(f"    ! conflito pendente: {p.relative_to(t).as_posix()}")
 
 
+def dsh_home() -> Path:
+    import os
+    return Path(os.environ.get("DSH_HOME") or Path.home() / ".dsh")
+
+
+def copilot_home() -> Path:
+    import os
+    return Path(os.environ.get("COPILOT_HOME") or Path.home() / ".copilot")
+
+
+def texto(p: Path) -> str:
+    return p.read_text(encoding="utf-8").replace("\r\n", "\n")
+
+
+def copiar_pasta(src: Path, alvo: Path, dry: bool) -> None:
+    """Sobrescreve arquivo a arquivo: o dsh aberto vigia a pasta e o Windows nega apagar diretorios."""
+    import shutil
+    novos = {f.relative_to(src) for f in src.rglob("*") if f.is_file() and "__pycache__" not in f.parts}
+    if dry:
+        return
+    for rel in sorted(novos):
+        (alvo / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src / rel, alvo / rel)
+    for velho in (f for f in alvo.rglob("*") if f.is_file() and f.relative_to(alvo) not in novos):
+        if "__pycache__" not in velho.parts:
+            velho.unlink()
+            print(f"    removido: {velho.relative_to(alvo).as_posix()}")
+
+
+def bloco_global(arq: Path, titulo: str, dry: bool) -> str:
+    """Grava as regras da equipe entre marcadores, preservando o resto do arquivo."""
+    bloco = f"{BLOCO_INI}\n{texto(REGRAS).rstrip()}\n{BLOCO_FIM}\n"
+    existia = arq.exists()
+    atual = texto(arq) if existia else f"{titulo}\n\n"
+    if BLOCO_INI.split(" (")[0] in atual and BLOCO_FIM in atual:
+        ini = atual.index(BLOCO_INI.split(" (")[0])
+        fim = atual.index(BLOCO_FIM) + len(BLOCO_FIM)
+        novo = atual[:ini] + bloco.rstrip("\n") + atual[fim:]
+    else:
+        novo = atual.rstrip("\n") + "\n\n" + bloco
+    if novo == atual:
+        return "igual"
+    if not dry:
+        arq.parent.mkdir(parents=True, exist_ok=True)
+        arq.write_text(novo, encoding="utf-8")
+    return "atualizado" if existia else "criado"
+
+
+def cmd_equipe(a) -> None:
+    dry = a.dry_run
+    print(f"== Equipe de agentes{' (simulacao: nada gravado)' if dry else ''}")
+    destino = dsh_home() / "skills"
+    print(f"  dsh: skills -> {destino}")
+    for src in sorted(p for p in DSH_SKILLS.iterdir() if (p / "SKILL.md").exists()):
+        print(f"    - {src.name}{' (substituida)' if (destino / src.name).exists() else ''}")
+        copiar_pasta(src, destino / src.name, dry)
+    agentes = copilot_home() / "agents"
+    print(f"  copilot: agentes -> {agentes}")
+    for src in sorted(COPILOT_AGENTS.glob("*.agent.md")):
+        print(f"    - {src.name}")
+        if not dry:
+            agentes.mkdir(parents=True, exist_ok=True)
+            (agentes / src.name).write_bytes(src.read_bytes())
+    print("  regras globais (equipe/regras.md):")
+    for arq, titulo in ((Path.home() / ".claude" / "CLAUDE.md", "# Instrucoes globais (Claude Code)"),
+                        (dsh_home() / "AGENTS.md", "# Instrucoes globais (DeepSeek Harness)"),
+                        (copilot_home() / "copilot-instructions.md", "# Instrucoes globais (GitHub Copilot CLI)")):
+        print(f"    - {arq}: {bloco_global(arq, titulo, dry)}")
+    print("\nDsh: 'execute as tarefas do plano' (ai-kit-executar) ou pedidos simples (ai-kit-fazer).\n"
+          "Copilot: o Claude o chama na revisao (copilot -p ... --agent ai-kit-revisor).")
+
+
 def cmd_validate(a) -> None:
     errs = []
+    regras = texto(REGRAS)
+    secoes = ["## " + x for x in regras.split("\n## ")[0:]]
+    secoes[0] = secoes[0][3:]
+    for alvo in (KIT / "kit/core/AGENTS.md", KIT / "CLAUDE.md"):
+        for sec in secoes:
+            if sec.strip() not in texto(alvo):
+                errs.append(f"{alvo.name}: secao '{sec.splitlines()[0]}' difere de equipe/regras.md")
+    for p in sorted(COPILOT_AGENTS.glob("*.agent.md")):
+        if not frontmatter(p.read_text(encoding="utf-8")).get("description"):
+            errs.append(f"{p}: description ausente")
+    for p in sorted(DSH_SKILLS.glob("*/SKILL.md")):
+        fm = frontmatter(p.read_text(encoding="utf-8"))
+        if fm.get("name") != p.parent.name or not NAME_RE.match(p.parent.name):
+            errs.append(f"{p}: name deve ser igual a pasta ({p.parent.name})")
+        if not fm.get("description") or len(fm["description"]) > 1024:
+            errs.append(f"{p}: description ausente ou > 1024 caracteres")
     for p in sorted(PLUGIN.glob("skills/*/SKILL.md")):
         fm = frontmatter(p.read_text(encoding="utf-8"))
         if fm.get("name") != p.parent.name or not NAME_RE.match(p.parent.name):
@@ -297,7 +395,9 @@ def cmd_validate(a) -> None:
         sys.exit(1)
     skills = len(list(PLUGIN.glob("skills/*/SKILL.md")))
     agents = len(list(PLUGIN.glob("agents/*.md")))
-    print(f"OK: {skills} skills, {agents} agentes, {len(tipos())} tipos, JSONs validos (versao {VERSION})")
+    dsh = len(list(DSH_SKILLS.glob("*/SKILL.md")))
+    cop = len(list(COPILOT_AGENTS.glob("*.agent.md")))
+    print(f"OK: {skills} skills, {agents} agentes, {dsh} skills do dsh, {cop} agente do Copilot, {len(tipos())} tipos, JSONs validos (versao {VERSION})")
 
 
 def main() -> None:
@@ -323,6 +423,10 @@ def main() -> None:
     p.set_defaults(fn=cmd_status)
     p = sub.add_parser("validate", help="valida o kit")
     p.set_defaults(fn=cmd_validate)
+    for nome in ("equipe", "dsh"):
+        p = sub.add_parser(nome, help="instala a equipe de agentes (dsh, Copilot e regras globais)")
+        p.add_argument("--dry-run", action="store_true")
+        p.set_defaults(fn=cmd_equipe)
     a = ap.parse_args()
     a.fn(a)
 

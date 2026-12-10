@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import concurrent.futures as cf
 import datetime as dt
+import os
 import shutil
 import subprocess
 import sys
@@ -33,17 +34,25 @@ CLIS = {
               "model_flag": "-m", "nome": "OpenAI Codex / ChatGPT"},
     # Google Gemini CLI (sem --yolo: acoes que pedem aprovacao sao negadas no modo headless)
     "gemini": {"exe": "gemini", "cmd": lambda exe, p: [exe, "-p", p], "model_flag": "-m", "nome": "Google Gemini"},
-    # GitHub Copilot CLI (sem --allow-all-tools: ferramentas que pedem aprovacao sao negadas)
-    "copilot": {"exe": "copilot", "cmd": lambda exe, p: [exe, "-p", p], "model_flag": "--model", "nome": "GitHub Copilot"},
+    # GitHub Copilot CLI (sem --allow-all-tools: ferramentas que pedem aprovacao sao negadas).
+    # Com o agente da equipe instalado ('aikit equipe'), revisa como ai-kit-revisor (so leitura).
+    "copilot": {"exe": "copilot", "cmd": lambda exe, p: [exe, "-p", p, "-s", *agente_copilot()],
+                "model_flag": "--model", "nome": "GitHub Copilot"},
     # Claude Code (para quando outro agente quiser consultar o Claude com este mesmo script)
     "claude": {"exe": "claude", "cmd": lambda exe, p: [exe, "-p", p, "--permission-mode", "plan"],
                "model_flag": "--model", "nome": "Claude Code"},
 }
 
+def agente_copilot() -> list:
+    home = Path(os.environ.get("COPILOT_HOME") or Path.home() / ".copilot")
+    return ["--agent", "ai-kit-revisor"] if (home / "agents" / "ai-kit-revisor.agent.md").exists() else []
+
+
 INSTRUCAO = (
     "Leia o arquivo {arq} (caminho relativo a pasta atual) e responda ao que ele pede. "
     "Voce esta sendo consultado por outro agente de IA como revisor independente: "
-    "NAO altere nenhum arquivo. Responda em portugues, de forma objetiva, citando arquivo:linha quando aplicavel."
+    "NAO altere nenhum arquivo. Se voce tem um formato de resposta definido (agente da equipe), use-o; "
+    "senao responda em portugues, de forma objetiva, citando arquivo:linha quando aplicavel."
 )
 
 

@@ -15,10 +15,10 @@ O usuário **não precisa saber o que pedir**: você descobre pelo estado do pro
    - última coisa feita (data + uma frase);
    - o que ficou pela metade (tarefas `feito`, arquivos sem commit, "não verificado" da última entrada);
    - o que espera o usuário (`aguardando-usuario`, `comUsuario`, conferências no ambiente real);
-   - próximas tarefas prontas (id, título, tamanho).
+   - próximas tarefas prontas do Claude (id, título, tamanho) e quantas estão com o dsh (prontas para ele ou feitas por ele, esperando verificação).
    Avise se a branch atual difere da do plano ou se há status fora do contrato.
 3. Pergunte com **AskUserQuestion** (2–4 opções, a recomendada primeiro), montadas a partir do estado. Exemplos:
-   - **Continuar o plano** — executar T07 e T08 (prontas) → skill `executar`.
+   - **Continuar o plano** — executar T07 e T08 (prontas) e verificar o que o dsh fez → skill `executar`.
    - **Fechar o que ficou aberto** — verificar/commitar o trabalho sem commit → skill `verificar`.
    - **Fazer o que espera você** — listar os passos (SQL, publicação, conferência real) e registrar o resultado.
    - **Outra coisa** — o usuário descreve; siga a skill `fazer`.

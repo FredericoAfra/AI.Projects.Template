@@ -1,6 +1,6 @@
 # AI.Projects.Template — ai-kit
 
-Kit mínimo para programar com IA (webapps, painéis, bots, sistemas pequenos) **rápido e sem erros**: entender o pedido → planejar → executar → verificar, com **um modelo por papel** — Opus para pensar, Sonnet para o trabalho médio, Haiku para o simples.
+Kit mínimo para programar com IA (webapps, painéis, bots, sistemas pequenos) **rápido e sem erros**: entender o pedido → planejar → executar → verificar, com **um modelo por papel** — e em **dupla**: o **Claude Code** pensa (especifica, planeja, investiga bugs, faz as tarefas G e verifica tudo) o **DeepSeek Harness (dsh)** faz o volume de tarefas P e M, e o **GitHub Copilot** revisa de forma independente.
 
 ```
 plugins/ai-kit/                ← plugin do Claude Code (vale para todos os projetos)
@@ -15,7 +15,10 @@ kit/                           ← arquivos copiados para cada projeto pelo aiki
   tipos/         convenções por tipo de projeto: painel-web · apps-script · automacao-python
   autonomo/      scripts/autonomo.sh|.ps1 (plano sem supervisão via /goal)
   devcontainer/  .devcontainer/ (sandbox com firewall + Ollama)
-aikit.py (.ps1/.sh)            ← install · update · status · validate
+equipe/regras.md               ← regras globais da equipe (papéis + formato @@AGENT-MSG)  ─┐
+dsh/skills/                    ← skills do DeepSeek Harness: ai-kit-executar · ai-kit-fazer  ├ aikit equipe
+copilot/agents/                ← agente do Copilot: ai-kit-revisor                           ─┘
+aikit.py (.ps1/.sh)            ← install · update · status · validate · equipe
 docs/decisoes.md               ← o que foi escolhido, por quê, e as alternativas
 ```
 
@@ -32,6 +35,18 @@ docs/decisoes.md               ← o que foi escolhido, por quê, e as alternati
 | `executor-leve` | haiku / low | Mudanças simples e bem especificadas |
 
 Sessão principal: `opusplan` (configurado no `.claude/settings.json` do projeto) — Opus no modo plan, Sonnet no resto. Como o trabalho pesado já roda nos agentes Opus, a sessão pode ficar no Sonnet.
+
+## Equipe: Claude × dsh × Copilot
+
+| | Claude Code | dsh (DeepSeek Harness) | Copilot (GitHub Copilot CLI) |
+|---|---|---|---|
+| Fica com | entender, especificar, planejar, bugs/investigação, tarefas **G**, dados/números, **veredito final** | tarefas **P** e **M** do plano e pedidos avulsos simples (o volume) | **revisão independente** (só leitura): revisão final do plano e tarefas G/risco alto |
+| Entrada | `/ai-kit:fazer`, `/ai-kit:retomar` | skills `ai-kit-executar` e `ai-kit-fazer` | chamado pelo Claude: `copilot -p ... --agent ai-kit-revisor` |
+| Modelos | opus (pensar/verificar), sonnet (dados, escalonamento), haiku (checagem rápida) | a rota que o perfil do dsh oferecer (`modelo: "dsh"`): P a mais barata, M a mais forte liberada | o padrão da assinatura (outra família de modelos, de propósito) |
+
+O contrato é o `plano/plano.json`: o `planejar` define o campo **`motor`** de cada tarefa (`dsh` para 0–3 pontos, `claude` para 4–5, dados e risco alto). No dsh, "execute as tarefas do plano" pega as `motor: "dsh"` prontas, implementa (um subagente por tarefa), roda a verificação e marca `feito` pelo script `plano_dsh.py` — nunca `verificado`. De volta ao Claude, `/ai-kit:executar` verifica o que o dsh fez: reprovou uma vez → volta ao dsh com os problemas; de novo (ou o dsh bloqueou) → passa ao Claude (`executor` sonnet → opus → `depurador`). Na revisão final (e nas tarefas G/risco 2), o Claude roda o `verificador` opus e o Copilot em paralelo, sem mostrar a um a conclusão do outro; só o Claude marca `verificado`. Os três leem o mesmo `AGENTS.md`; não rode Claude e dsh no mesmo plano ao mesmo tempo. Mensagens entre eles (o usuário repassa, ou o Claude chama o CLI) levam um bloco `@@AGENT-MSG v1` em inglês telegráfico — formato em `equipe/regras.md`.
+
+Instalar (uma vez por máquina, vale para todos os projetos): `aikit equipe` — skills do dsh em `~/.dsh/skills`, agente do Copilot em `~/.copilot/agents` e as regras globais num bloco marcado em `~/.claude/CLAUDE.md`, `~/.dsh/AGENTS.md` e `~/.copilot/copilot-instructions.md` (o resto desses arquivos é preservado). Modelo "pro" para as tarefas M no dsh: no app, *Plugins → Subagent → Model selection*, e abra uma sessão nova. Chamar o dsh direto do Claude (`dsh --profile headless ...`) é possível, mas o modo headless não usa o login da conta: precisa de `DEEPSEEK_API_KEY`.
 
 ## O fluxo
 
@@ -54,7 +69,7 @@ Sessão principal: `opusplan` (configurado no `.claude/settings.json` do projeto
 /ai-kit:criar ──────► nova regra, skill ou agente
 ```
 
-**Esforço automático:** cada tarefa recebe pontos (escopo, clareza, risco, verificação). 0–1 = **P** (haiku, low), 2–3 = **M** (sonnet, medium), 4–5 = **G** (opus, high), 6+ = dividir. Tarefas simples custam pouco; o modelo caro fica para o que é difícil.
+**Esforço automático:** cada tarefa recebe pontos (escopo, clareza, risco, verificação). 0–1 = **P** (dsh, esforço low), 2–3 = **M** (dsh, esforço high), 4–5 = **G** (Claude, opus high), 6+ = dividir. Sem dsh no projeto: P = haiku, M = sonnet. Tarefas simples custam pouco; o modelo caro fica para o que é difícil.
 
 **Execução autônoma:** usa o `/goal` nativo do Claude Code (substituiu o Ralph loop na 3.2). Na sessão: peça "modo autônomo" ao `/ai-kit:executar`, que entrega a linha `/goal ...` pronta. Sem supervisão: com o perfil `autonomo`, `bash scripts/autonomo.sh 10 5 3` (ou `scripts/autonomo.ps1 -MaxLotes 10 -UsdPorLote 5 -TarefasPorLote 3`) roda o plano em **lotes**: cada lote é uma sessão nova (contexto limpo, como no Ralph) com `claude -p "/goal ..."` em modo auto e teto de gasto (`--max-budget-usd`). Entre lotes o script confere o plano e para se não houver tarefa pronta ou se o lote não avançou; no fim, uma sessão faz a revisão final. Cada tarefa continua indo para o agente/modelo do plano. ⚠️ Use uma branch própria (ou o devcontainer); nunca faz push.
 

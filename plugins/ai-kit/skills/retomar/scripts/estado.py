@@ -44,10 +44,24 @@ def carregar(raiz: Path) -> dict | None:
         return {"_erro": str(e)}
 
 
-def prontas(tarefas: list) -> list:
+def motor(t: dict) -> str:
+    return t.get("motor") or "claude"
+
+
+def liberadas(tarefas: list) -> list:
     ok = {t["id"] for t in tarefas if t.get("status") in LIBERA}
     return [t for t in tarefas if t.get("status") in ("pendente", "feito")
             and set(t.get("dependeDe", [])) <= ok and not t.get("comUsuario")]
+
+
+def prontas(tarefas: list) -> list:
+    """Trabalho do Claude: tarefas dele e as que o dsh entregou (feito) para verificar."""
+    return [t for t in liberadas(tarefas) if motor(t) != "dsh" or t.get("status") == "feito"]
+
+
+def prontas_dsh(tarefas: list) -> list:
+    """Tarefas que esperam o DeepSeek Harness (skill ai-kit-executar)."""
+    return [t for t in liberadas(tarefas) if motor(t) == "dsh" and t.get("status") == "pendente"]
 
 
 def entradas_progresso(raiz: Path, n: int) -> list[str]:
@@ -67,6 +81,8 @@ def resumo_curto(raiz: Path, plano: dict | None) -> str:
     t = plano.get("tarefas", [])
     c = collections.Counter(x.get("status") for x in t)
     partes = [f"{len(prontas(t))} prontas"]
+    if prontas_dsh(t):
+        partes.append(f"{len(prontas_dsh(t))} com o dsh")
     if c["aguardando-usuario"] or any(x.get("comUsuario") and x.get("status") not in LIBERA for x in t):
         partes.append(f"{c['aguardando-usuario'] + sum(1 for x in t if x.get('comUsuario') and x.get('status') == 'pendente')} esperando voce")
     if c["falhou"]:
@@ -110,12 +126,14 @@ def resumo(raiz: Path, plano: dict | None) -> str:
 
     def linha(x: dict) -> str:
         nota = (x.get("notas") or "").replace("\n", " ")
-        return (f"- {x['id']} [{x.get('tamanho', '?')}/{x.get('modelo', '?')}] {x.get('titulo', '')}"
+        quem = "dsh" if motor(x) == "dsh" else x.get("modelo", "?")
+        return (f"- {x['id']} [{x.get('tamanho', '?')}/{quem}] {x.get('titulo', '')}"
                 + (f" — {nota[:160]}" if nota else ""))
 
     grupos = [
         ("Em andamento (feito, falta verificar)", [x for x in t if x.get("status") == "feito"]),
-        ("Prontas para executar", prontas(t)),
+        ("Prontas para executar (Claude)", [x for x in prontas(t) if x.get("status") == "pendente"]),
+        ("Prontas para o dsh (skill ai-kit-executar no DeepSeek Harness)", prontas_dsh(t)),
         ("Esperando voce", [x for x in t if x.get("status") == "aguardando-usuario"
                             or (x.get("comUsuario") and x.get("status") == "pendente")]),
         ("Falharam", [x for x in t if x.get("status") == "falhou"]),
@@ -157,7 +175,7 @@ def main() -> None:
         t = plano.get("tarefas", [])
         p = prontas(t)
         c = collections.Counter(x.get("status") for x in t)
-        print(f"prontas={len(p)} " + " ".join(f"{k}={v}" for k, v in sorted(c.items())))
+        print(f"prontas={len(p)} dsh={len(prontas_dsh(t))} " + " ".join(f"{k}={v}" for k, v in sorted(c.items())))
         if p:
             print("proximas: " + ", ".join(x["id"] for x in p[:5]))
         sys.exit(0 if not p else 1)

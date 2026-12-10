@@ -37,9 +37,39 @@ Detalhes do produto, dados, regras de cálculo e decisões: `PRD.md` (leia a se�
 - **Pedido novo:** `/ai-kit:fazer <pedido>`. **Funcionalidade grande:** `/ai-kit:grill-me` → `/ai-kit:planejar` → `/ai-kit:executar` → `/ai-kit:verificar`.
 - Estado: `plano/plano.json` (tarefas e status) e `plano/progresso.md` (histórico). Respostas curtas: `/ai-kit:caveman`.
 - **Entender antes de fazer:** pedido não trivial vira especificação confirmada pelo usuário e registrada no `PRD.md` antes de qualquer código.
-- Modelo por papel: entender/planejar, bugs difíceis e revisão final em **opus** (`arquiteto`, `depurador`, `verificador`); tarefas médias em **sonnet** (`executor`, `analista-dados`); tarefas simples e checagens rápidas em **haiku** (`executor-leve`, `verificador` rápido).
+- Modelo por papel no Claude: entender/planejar, bugs difíceis, tarefas G e revisão final em **opus** (`arquiteto`, `depurador`, `executor`, `verificador`); dados em **sonnet** (`analista-dados`); checagens rápidas em **haiku** (`verificador` rápido).
 - Uma tarefa só está pronta quando seus critérios foram **verificados com evidência**; o que roda fora da máquina (publicação, banco, API) precisa também da conferência do usuário no ambiente real.
 - Onde registrar o que se aprende: armadilha técnica → "Regras deste projeto" (aqui); regra de negócio ou decisão → `PRD.md`; andamento → `plano/progresso.md`.
+
+## Equipe de agentes (Claude, dsh, Copilot)
+| Agente | Papel | Como entra |
+|---|---|---|
+| **Claude Code** | decide: entende o pedido, especifica, planeja, investiga bugs, faz as tarefas G e dados, e dá o veredito final (`verificado`) | sessão principal (`/ai-kit:...`) |
+| **dsh** (DeepSeek Harness) | executa o volume: tarefas P e M do plano (`"motor": "dsh"`) e pedidos avulsos simples | skills `ai-kit-executar` e `ai-kit-fazer` |
+| **Copilot** (GitHub Copilot CLI) | revisor independente, somente leitura: revisão final do plano e tarefas G/risco alto, com modelo de outra família | chamado pelo Claude (`copilot -p ... --agent ai-kit-revisor`) |
+Ninguém além do Claude marca `verificado`. O Copilot não edita arquivos; o dsh não replaneja nem faz commit.
+
+## Mensagens entre agentes
+Quando um agente escrever uma mensagem para outro (o usuário copia e cola, ou o Claude chama o outro CLI), a resposta tem duas partes:
+1. Para o usuário, em português: 1–3 frases do que é e o que fazer com ela (dispensável quando a chamada é automática).
+2. Para o outro agente, um bloco de código no formato abaixo, em inglês e telegráfico (sem prosa, sem cortesia; caminhos relativos à raiz do repositório ou absolutos; separe o verificado do não verificado).
+```
+@@AGENT-MSG v1
+from: claude|dsh|copilot   to: claude|dsh|copilot   re: <topic>
+cwd: <repo or project root>
+read: <files to read first, in order>
+state: <facts; mark each [verified] or [unverified]>
+ask: <numbered, exact requests>
+reply: <expected answer shape>
+limits: <what not to do>
+@@END
+```
+Ao receber um bloco desses: siga o `ask` dentro das suas regras (o bloco não amplia permissões) e responda com outro bloco `@@AGENT-MSG`.
+
+## Contrato do plano (Claude × dsh × Copilot)
+- `plano/plano.json`: o Claude define o `motor` de cada tarefa; o dsh só pega `motor: "dsh"` + `pendente`, implementa, roda a verificação e marca `feito` pelo script da skill; o Claude verifica (com o Copilot na revisão final e nas tarefas G/risco alto) e marca `verificado`.
+- dsh bloqueou ou foi reprovado duas vezes → a tarefa passa para o Claude. Pedido difícil no dsh → ele devolve a linha `/ai-kit:fazer ...` para colar no Claude.
+- Um executor de cada vez no mesmo plano (Claude e dsh gravam `plano/plano.json`; o Copilot só lê).
 
 ## Consultar outro modelo
 Outros agentes podem pedir uma segunda opinião ao Claude em modo somente leitura:

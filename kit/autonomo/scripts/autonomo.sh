@@ -20,14 +20,15 @@ CLAUDE="${AIKIT_CLAUDE:-claude}"  # sobrescrevivel em testes
 FLAGS=(--model sonnet --permission-mode auto --permission-prompts none --max-budget-usd "$USD")
 
 # Mesma regra do estado.py (skill retomar): pendente/feito, sem comUsuario,
-# dependencias em verificado/dispensada. Imprime os ids prontos separados por virgula.
+# dependencias em verificado/dispensada, sem as pendentes do dsh (motor dsh). Imprime os ids prontos separados por virgula.
 prontas() {
   "$PY" - plano/plano.json <<'PYEOF'
 import json, sys
 t = json.load(open(sys.argv[1], encoding="utf-8")).get("tarefas", [])
 ok = {x["id"] for x in t if x.get("status") in ("verificado", "dispensada")}
 print(",".join(x["id"] for x in t if x.get("status") in ("pendente", "feito")
-               and set(x.get("dependeDe", [])) <= ok and not x.get("comUsuario")))
+               and set(x.get("dependeDe", [])) <= ok and not x.get("comUsuario")
+               and not (x.get("motor") == "dsh" and x.get("status") == "pendente")))
 PYEOF
 }
 

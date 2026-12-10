@@ -6,7 +6,7 @@ allowed-tools: Bash(python "${CLAUDE_SKILL_DIR}/scripts/consultar.py" *)
 
 # Consultar outros modelos
 
-O Claude continua sendo o orquestrador; os outros modelos atuam como **revisores/consultores independentes**, sem alterar arquivos. As consultas usam as assinaturas já logadas em cada CLI (sem chave de API).
+O Claude continua sendo o orquestrador; os outros modelos atuam como **revisores/consultores independentes**, sem alterar arquivos. O **Copilot** é o revisor fixo da equipe (ver `AGENTS.md`, *Equipe de agentes*): com `aikit equipe` instalado, ele responde como o agente `ai-kit-revisor`, num bloco `@@AGENT-MSG` com veredito e achados por gravidade. As consultas usam as assinaturas já logadas em cada CLI (sem chave de API).
 
 ## Uso
 ```bash
@@ -18,6 +18,7 @@ python "${CLAUDE_SKILL_DIR}/scripts/consultar.py" --para todos --pergunta "<pedi
 
 ## Como escrever a pergunta
 - Autossuficiente: o outro agente não vê esta conversa. Diga o objetivo, onde olhar (`--arquivos`, `--diff`) e o formato da resposta.
+- Para o Copilot, escreva a pergunta como bloco `@@AGENT-MSG v1` (inglês telegráfico: `read`, `state`, `ask`, `reply`, `limits`).
 - Para revisão independente, **não** inclua sua conclusão (evita viés). Ex.: *"Revise as mudanças: bugs, casos de borda e riscos. Liste por gravidade com arquivo:linha."*
 
 ## Depois
